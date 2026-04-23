@@ -1,0 +1,170 @@
+<title>Kishan Pathak ka Tic Tac Toe Game</title>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tic Tac Toe with Music</title>
+    <style>
+        /* CSS: Game Design */
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            background: radial-gradient(circle, #2c3e50, #000);
+            color: white;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+        }
+
+        .controls { margin-bottom: 10px; }
+        
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            border-radius: 5px;
+            border: none;
+            background-color: #27ae60;
+            color: white;
+            transition: 0.3s;
+        }
+
+        button:hover { background-color: #2ecc71; }
+
+        #board {
+            display: grid;
+            grid-template-columns: repeat(3, 100px);
+            grid-gap: 10px;
+            margin: 20px 0;
+        }
+
+        .cell {
+            width: 100px;
+            height: 100px;
+            background-color: rgba(255, 255, 255, 0.1);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 40px;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.5);
+        }
+
+        .cell:hover { background-color: rgba(255, 255, 255, 0.2); }
+        
+        #status { font-size: 20px; margin-bottom: 10px; }
+        #reset { background-color: #e74c3c; }
+    </style>
+</head>
+<body>
+
+    <h1>Tic Tac Toe</h1>
+
+    <div class="controls">
+        <button id="musicBtn">🎵 Start Music</button>
+    </div>
+
+    <div id="status">Player X's Turn</div>
+
+    <div id="board">
+        <div class="cell" data-index="0"></div>
+        <div class="cell" data-index="1"></div>
+        <div class="cell" data-index="2"></div>
+        <div class="cell" data-index="3"></div>
+        <div class="cell" data-index="4"></div>
+        <div class="cell" data-index="5"></div>
+        <div class="cell" data-index="6"></div>
+        <div class="cell" data-index="7"></div>
+        <div class="cell" data-index="8"></div>
+    </div>
+
+    <button id="reset">Restart Game</button>
+
+    <audio id="bgMusic" loop>
+        <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        /* JavaScript: Game Logic + Audio Control */
+        const cells = document.querySelectorAll('.cell');
+        const statusText = document.getElementById('status');
+        const resetBtn = document.getElementById('reset');
+        const musicBtn = document.getElementById('musicBtn');
+        const bgMusic = document.getElementById('bgMusic');
+
+        let currentPlayer = "X";
+        let running = true;
+        let options = ["", "", "", "", "", "", "", "", ""];
+        const winConditions = [
+            [0, 1, 2], [3, 4, 5], [6, 7, 8],
+            [0, 3, 6], [1, 4, 7], [2, 5, 8],
+            [0, 4, 8], [2, 4, 6]
+        ];
+
+        // Music Play/Pause Toggle
+        musicBtn.addEventListener('click', () => {
+            if (bgMusic.paused) {
+                bgMusic.play();
+                musicBtn.innerText = "⏸️ Pause Music";
+            } else {
+                bgMusic.pause();
+                musicBtn.innerText = "🎵 Play Music";
+            }
+        });
+
+        // Cell Click Logic
+        cells.forEach(cell => cell.addEventListener('click', () => {
+            const index = cell.getAttribute('data-index');
+
+            if (options[index] !== "" || !running) return;
+
+            // Jab pehla move ho aur music shuru na ho, to auto-play
+            if(bgMusic.paused) { bgMusic.play(); musicBtn.innerText = "⏸️ Pause Music"; }
+
+            updateCell(cell, index);
+            checkWinner();
+        }));
+
+        function updateCell(cell, index) {
+            options[index] = currentPlayer;
+            cell.innerText = currentPlayer;
+        }
+
+        function checkWinner() {
+            let roundWon = false;
+
+            for (let i = 0; i < winConditions.length; i++) {
+                const [a, b, c] = winConditions[i];
+                if (options[a] && options[a] === options[b] && options[a] === options[c]) {
+                    roundWon = true;
+                    break;
+                }
+            }
+
+            if (roundWon) {
+                statusText.innerText = `${currentPlayer} Wins! 🏆`;
+                running = false;
+            } else if (!options.includes("")) {
+                statusText.innerText = `Draw! 🤝`;
+                running = false;
+            } else {
+                currentPlayer = currentPlayer === "X" ? "O" : "X";
+                statusText.innerText = `${currentPlayer}'s Turn`;
+            }
+        }
+
+        resetBtn.addEventListener('click', () => {
+            currentPlayer = "X";
+            options = ["", "", "", "", "", "", "", "", ""];
+            statusText.innerText = "Player X's Turn";
+            cells.forEach(cell => cell.innerText = "");
+            running = true;
+        });
+    </script>
+</body>
+</html>
